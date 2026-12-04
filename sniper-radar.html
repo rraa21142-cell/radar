@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رادار القناص">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+<title>رادار القناص الذكي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1c;color:#e8eefc;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{margin:0;font-size:1.7rem}
+.owner{display:inline-block;border:1px solid #a8842a;color:#ffd54a;border-radius:20px;padding:4px 12px;margin:8px 0;font-size:.85rem}
+.muted{color:#93a1bd;font-size:.85rem;line-height:1.7}
+.box{background:#0f1729;border:1px solid #223052;border-radius:18px;padding:14px;margin:12px 0}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 14px;color:#fff;background:#1c2943;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.on{background:#1d6fe8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#0f1729;border:2px solid #223052;border-radius:18px;padding:14px;text-align:center;color:inherit}
+.card.on{background:#16294b;border-color:#3b82f6}
+.card b{display:block;font-size:2.4rem;margin:6px 0}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;background:#0a1122;color:#fff;border:1px solid #2a3a60;border-radius:12px;padding:12px;margin:6px 0}
+.tv{background:#2962ff}.wa{background:#1faf54}.or{background:#e08a0b;color:#111}
+.stock{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{display:inline-block;font-size:.75rem;background:#1c2943;border-radius:10px;padding:3px 8px;margin:3px 0 0 3px}
+.warn{background:#3a2b08;border-color:#a8842a;color:#ffe08a}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>🎯 رادار القناص الذكي</h1>
+<div class="owner">المالك: رائد الغنام (أبو عبدالله)</div>
+<div class="muted">فوليوم عالي • كسر القاع والارتداد بشمعتين • دخول الحوت • أول شمعة فوق المتوسطات • انفجار إمبراطوري 🔥</div>
+
+<div class="box"><a class="btn tv" style="width:100%" href="https://www.tradingview.com/pricing/" target="_blank" rel="noopener">📈 اشتراك في TradingView</a></div>
+
+<div class="box row" id="markets"></div>
+<div id="demo" class="box warn" hidden>⚠️ بيانات تجريبية وهمية للتجربة فقط. أضف بياناتك من «تحميل البيانات».</div>
+<div class="grid" id="cards"></div>
+
+<div class="box">
+  <div id="status" class="muted"></div>
+  <input type="text" id="search" placeholder="ابحث بالرمز (مثال: 2222 أو NVDA)">
+  <div id="list"></div>
+</div>
+
+<details class="box">
+  <summary>⚙️ تحميل البيانات</summary>
+  <p class="muted"><b>١) ملفات CSV (أمريكي وتاسي):</b> ملف لكل سهم، بيانات يومية فيها الأعمدة time, open, high, low, close, volume. سمّ الملف بالرمز: <span dir="ltr">2222.csv</span> أو <span dir="ltr">NVDA.csv</span>. يلزم 51 يوم على الأقل.</p>
+  <input type="file" id="files" accept=".csv" multiple>
+  <p class="muted"><b>٢) جلب تلقائي من Twelve Data:</b> الأمريكي ضمن الخطة المجانية (8 طلبات بالدقيقة)، وتاسي يحتاج خطة Pro المدفوعة. المفتاح يبقى في جهازك.</p>
+  <input type="password" id="key" placeholder="مفتاح API">
+  <textarea id="symbols" rows="3" dir="ltr">AAPL, NVDA, MSFT, TSLA, AMD, AMZN, META, GOOGL</textarea>
+  <div class="muted">رموز تاسي أرقام، مثل 2222, 1120</div>
+  <div class="row"><button id="fetch" class="on">تحديث الأسعار</button><button id="clear">مسح البيانات</button></div>
+</details>
+
+<div class="box">
+  <div class="row">
+    <button class="wa" id="shareResults">💬 إرسال النتائج واتساب</button>
+    <button class="or" id="shareFile">📤 إرسال ملف البرنامج</button>
+    <button id="download">📥 تنزيل البرنامج</button>
+  </div>
+</div>
+
+<details class="box">
+  <summary>🖥️ التثبيت على سطح المكتب</summary>
+  <p class="muted">كمبيوتر: اضغط «تنزيل البرنامج»، وانقل الملف إلى سطح المكتب، ثم افتحه بضغطتين (Chrome أو Edge).<br>
+  جوال: بعد رفع الملف على استضافة برابط https، افتح الرابط ثم «إضافة إلى الشاشة الرئيسية».</p>
+</details>
+
+<p class="muted">الإشارات حساب آلي من السعر والحجم، وليست توصية بيع أو شراء. «دخول الحوت» تقدير من حجم التداول ولا يثبت دخول جهة معينة.</p>
+</main>
+
+<script>
+const PAGE='<!doctype html>\n'+document.documentElement.outerHTML; // نسخة نظيفة قبل عرض أي بيانات
+const SIGNALS={all:['الكل','#fff'],whale:['دخول الحوت 🐋','#ffd54a'],rebound:['كسر قاع وارتداد شمعتين 📈','#34d399'],volume:['فوليوم عالي 📊','#d8b4fe'],ma:['أول شمعة فوق المتوسطات 🚀','#67e8f9'],boom:['انفجار إمبراطوري 🔥','#fdba74']};
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+
+function analyze(c){
+  const n=c.length; if(n<51) return null;
+  const last=c[n-1], prev=c[n-2];
+  const av=avg(c.slice(n-21,n-1).map(x=>x.v));
+  const ratio=av>0?last.v/av:0;
+  const s=[];
+  const range=last.h-last.l;
+  if(ratio>=2.5 && last.c>last.o && range>0 && (last.c-last.l)/range>=2/3) s.push('whale');
+  const floor=Math.min(...c.slice(n-23,n-3).map(x=>x.l));
+  if(Math.min(c[n-3].l,prev.l)<floor && prev.c>prev.o && last.c>last.o && last.c>prev.c) s.push('rebound');
+  if(ratio>=1.5) s.push('volume');
+  const above=i=>[20,50].every(p=>c[i].c>avg(c.slice(i-p+1,i+1).map(x=>x.c)));
+  if(above(n-1) && !above(n-2)) s.push('ma');
+  if(s.length>=2) s.push('boom'); // إشارتان أو أكثر
+  return {price:last.c,change:(last.c/prev.c-1)*100,ratio,signals:s,date:last.t};
+}
+
+function parseCSV(text){
+  const rows=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(r=>r.split(',').map(x=>x.replace(/"/g,'').trim()));
+  const h=rows.shift().map(x=>x.toLowerCase());
+  const col=(...names)=>h.findIndex(x=>names.includes(x));
+  const i={t:col('time','date'),o:col('open'),h:col('high'),l:col('low'),c:col('close'),v:col('volume')};
+  if(Object.values(i).some(x=>x<0)) throw new Error('أعمدة ناقصة');
+  return rows.map(r=>{
+    let t=r[i.t]; if(/^\d{9,}$/.test(t)) t=new Date(t*1000).toISOString();
+    return {t:t.slice(0,10),o:+r[i.o],h:+r[i.h],l:+r[i.l],c:+r[i.c],v:+r[i.v]};
+  }).filter(x=>[x.o,x.h,x.l,x.c,x.v].every(Number.isFinite) && x.c>0).sort((a,b)=>a.t.localeCompare(b.t));
+}
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const isSaudi=s=>/^\d{4}$/.test(s);
+
+function demoData(){
+  const out={};
+  ['DEMO-A','DEMO-B','DEMO-C','DEMO-D'].forEach((sym,k)=>{
+    const c=[];
+    for(let i=0;i<60;i++){const o=50+Math.sin(i/5+k)*4, cl=o+Math.sin(i*1.7+k);c.push({t:'تجريبي',o,c:cl,h:Math.max(o,cl)+.5,l:Math.min(o,cl)-.5,v:1000})}
+    const x=c[59];
+    if(k<2){x.c=x.o+8;x.h=x.c+.2;x.v=4000}
+    if(k===2)x.v=1800;
+    out[sym]=c;
+  });
+  return out;
+}
+
+let data=store.get('radarData')||{}, market='all', filter='all';
+const $=id=>document.getElementById(id);
+
+function results(){
+  const real=Object.keys(data).length>0;
+  const src=real?data:demoData();
+  return Object.entries(src).map(([sym,c])=>({sym,...analyze(c)})).filter(r=>r.signals)
+    .filter(r=>!real||market==='all'||(market==='sa')===isSaudi(r.sym))
+    .sort((a,b)=>b.signals.length-a.signals.length||b.ratio-a.ratio);
+}
+const matches=(r,f)=>f==='all'||r.signals.includes(f);
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+
+function render(){
+  const real=Object.keys(data).length>0, all=results();
+  $('demo').hidden=real;
+  $('markets').replaceChildren(...[['all','الكل 🌐'],['sa','تاسي 🇸🇦'],['us','الأمريكي 🇺🇸']].map(([k,n])=>{const b=el('button',market===k?'on':'',n);b.onclick=()=>{market=k;render()};return b}));
+  $('cards').replaceChildren(...Object.entries(SIGNALS).map(([k,[n,color]])=>{
+    const b=el('button','card'+(filter===k?' on':''));
+    const num=el('b','',all.filter(r=>matches(r,k)).length);num.style.color=color;
+    b.append(el('span','',n),num);b.onclick=()=>{filter=k;render()};return b;
+  }));
+  const q=$('search').value.trim().toUpperCase();
+  const shown=all.filter(r=>matches(r,filter)&&r.sym.includes(q));
+  $('status').textContent=`الفلتر: ${SIGNALS[filter][0]} — ${shown.length} سهم`;
+  $('list').replaceChildren(...shown.map(r=>{
+    const d=el('div','box stock'), info=el('div');
+    info.append(el('b','',r.sym),el('div','muted',`${r.price.toFixed(2)} (${r.change.toFixed(2)}%) • الحجم ×${r.ratio.toFixed(1)} • ${r.date}`));
+    r.signals.forEach(s=>info.append(el('span','tag',SIGNALS[s][0])));
+    d.append(info);
+    if(real){const a=el('a','btn tv','الشارت');a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(isSaudi(r.sym)?'TADAWUL:'+r.sym:r.sym);a.target='_blank';a.rel='noopener';d.append(a)}
+    return d;
+  }));
+}
+
+$('search').oninput=render;
+$('files').onchange=async e=>{
+  const bad=[];
+  for(const f of e.target.files){
+    try{const sym=f.name.replace(/\.csv$/i,'').split(/[,_ ]/).filter(x=>!/^(TADAWUL|NASDAQ|NYSE|BATS|AMEX)(:|$)/i.test(x))[0].toUpperCase();
+      const c=parseCSV(await f.text()); if(c.length<51) throw new Error('أقل من 51 يوم'); data[sym]=c.slice(-80);
+    }catch(err){bad.push(f.name+': '+err.message)}
+  }
+  store.set('radarData',data);render();
+  if(bad.length)alert('تعذر تحميل:\n'+bad.join('\n'));
+  e.target.value='';
+};
+
+$('key').value=store.get('radarKey')||'';
+$('symbols').value=store.get('radarSymbols')||$('symbols').value;
+$('fetch').onclick=async()=>{
+  const key=$('key').value.trim(), syms=$('symbols').value.toUpperCase().split(/[\s,،]+/).filter(Boolean);
+  if(!key) return alert('أدخل مفتاح API أولاً');
+  store.set('radarKey',key);store.set('radarSymbols',$('symbols').value);
+  const btn=$('fetch'), bad=[];btn.disabled=true;
+  for(let i=0;i<syms.length;i++){
+    if(i&&i%8===0){btn.textContent='انتظار دقيقة (حد الخطة)…';await new Promise(r=>setTimeout(r,61000))}
+    const s=syms[i];btn.textContent=`جاري ${s} (${i+1}/${syms.length})`;
+    try{
+      const url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(s)}${isSaudi(s)?'&mic_code=XSAU':''}&interval=1day&outputsize=80&apikey=${encodeURIComponent(key)}`;
+      const j=await (await fetch(url)).json();
+      if(!j.values) throw new Error(j.message||'لا توجد بيانات');
+      data[s]=j.values.reverse().map(v=>({t:v.datetime,o:+v.open,h:+v.high,l:+v.low,c:+v.close,v:+v.volume}));
+      store.set('radarData',data);render();
+    }catch(err){bad.push(s+': '+err.message)}
+  }
+  btn.disabled=false;btn.textContent='تحديث الأسعار';
+  if(bad.length)alert('تعذر جلب:\n'+bad.join('\n'));
+};
+$('clear').onclick=()=>{if(confirm('مسح كل البيانات المحملة؟')){data={};store.set('radarData',data);render()}};
+
+const whatsapp=t=>window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+$('shareResults').onclick=()=>{
+  if(!Object.keys(data).length) return alert('حمّل بيانات حقيقية أولاً');
+  const rows=results().filter(r=>matches(r,filter)&&r.signals.length).slice(0,20);
+  whatsapp('🎯 رادار القناص الذكي\n'+rows.map(r=>`${r.sym} (${r.date}) ${r.price.toFixed(2)}: ${r.signals.map(s=>SIGNALS[s][0]).join('، ')}`).join('\n')+'\nليست توصية بيع أو شراء.');
+};
+function download(){
+  const a=el('a');a.href=URL.createObjectURL(new Blob([PAGE],{type:'text/html'}));a.download='sniper-radar.html';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('download').onclick=download;
+$('shareFile').onclick=async()=>{
+  const file=new File([PAGE],'sniper-radar.html',{type:'text/html'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'رادار القناص الذكي'});return}}
+  catch(e){if(e.name==='AbortError')return}
+  download();alert('تم تنزيل الملف. أرفقه في واتساب كمستند 📎');
+};
+render();
+</script>
+</body>
+</html>
